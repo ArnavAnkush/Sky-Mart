@@ -1,52 +1,67 @@
 import { useContext } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { Auth } from "../contexts/AuthContext";
+import { Auth } from "../context/AuthContext";
 import { toast } from "react-toastify";
 
 export const useAuth = () => {
-  const { registeredUsers, loggedInUser, setLoggedInUser, setRegisteredUsers } =
+  const { registeredUsers, setLoggedInUser, setRegisteredUsers } =
     useContext(Auth);
 
-  let navigate = useNavigate();
+  const navigate = useNavigate();
 
-  let {
+  const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isValid },
-  } = useForm();
+  } = useForm({
+    mode: "onChange",
+  });
 
-  //   login logic
-  let loginFormSubmit = (data) => {
-    let user = registeredUsers.find((val) => {
+  // Login logic
+  const loginFormSubmit = (data) => {
+    const user = registeredUsers.find((val) => {
       return val.email === data.email && val.password === data.password;
     });
 
     if (!user) {
-      toast.error("invalid creds or user not found");
-      reset();
+      toast.error("Invalid credentials or user not found");
       return;
     }
 
     setLoggedInUser(user);
     localStorage.setItem("loggedinUser", JSON.stringify(user));
-    toast.success("User loggedin");
+
+    toast.success("User logged in successfully");
+
     reset();
     navigate("/main");
   };
 
-  //   register logic
-  let registerFormSubmit = (data) => {
-    let arr = [...registeredUsers, data];
+  // Register logic
+  const registerFormSubmit = (data) => {
+    const existingUser = registeredUsers.find(
+      (val) => val.email === data.email,
+    );
+
+    if (existingUser) {
+      toast.error("Email already registered");
+      return;
+    }
+
+    const arr = [...registeredUsers, data];
+
     setRegisteredUsers(arr);
-    alert("user registered successfully");
     setLoggedInUser(data);
-    localStorage.setItem("loggedinUser", JSON.stringify(data));
+
     localStorage.setItem("registeredUsers", JSON.stringify(arr));
-    navigate("/main");
+    localStorage.setItem("loggedinUser", JSON.stringify(data));
+
+    toast.success("User registered successfully");
 
     reset();
+    navigate("/main");
   };
 
   return {
@@ -55,6 +70,7 @@ export const useAuth = () => {
     handleSubmit,
     reset,
     errors,
+    isValid,
     loginFormSubmit,
     registerFormSubmit,
   };

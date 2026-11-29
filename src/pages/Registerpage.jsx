@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 
 const RegisterPage = () => {
-  let navigate = useNavigate();
+  let { register, registerFormSubmit, handleSubmit, navigate, errors } =
+    useAuth();
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -20,7 +21,7 @@ const RegisterPage = () => {
         </div>
 
         {/* Register Form */}
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit(registerFormSubmit)} className="space-y-5">
           {/* Name */}
           <div>
             <label className="block text-sm font-semibold text-heading mb-2">
@@ -30,9 +31,19 @@ const RegisterPage = () => {
             <input
               type="text"
               placeholder="Enter your full name"
-              required
+              {...register("name", {
+                required: "Full name is required",
+                minLength: {
+                  value: 3,
+                  message: "Name must contain at least 3 characters",
+                },
+              })}
               className="w-full px-4 py-3.5 bg-page border border-border rounded-xl text-heading placeholder:text-muted/70 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200"
             />
+
+            {errors.name && (
+              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+            )}
           </div>
 
           {/* Email */}
@@ -44,9 +55,21 @@ const RegisterPage = () => {
             <input
               type="email"
               placeholder="Enter your email"
-              required
+              {...register("email", {
+                required: "Email is required",
+                pattern: {
+                  value: /^\S+@\S+\.\S+$/,
+                  message: "Enter a valid email address",
+                },
+              })}
               className="w-full px-4 py-3.5 bg-page border border-border rounded-xl text-heading placeholder:text-muted/70 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200"
             />
+
+            {errors.email && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.email.message}
+              </p>
+            )}
           </div>
 
           {/* Password */}
@@ -59,7 +82,13 @@ const RegisterPage = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Create a password"
-                required
+                {...register("password", {
+                  required: "Password is required",
+                  minLength: {
+                    value: 6,
+                    message: "Minimum 6 characters required",
+                  },
+                })}
                 className="w-full px-4 py-3.5 pr-16 bg-page border border-border rounded-xl text-heading placeholder:text-muted/70 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200"
               />
 
@@ -71,6 +100,12 @@ const RegisterPage = () => {
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
+
+            {errors.password && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.password.message}
+              </p>
+            )}
           </div>
 
           {/* Register Button */}
@@ -86,6 +121,7 @@ const RegisterPage = () => {
         <p className="text-center text-sm text-body mt-8">
           Already have an account?{" "}
           <button
+            type="button"
             onClick={() => navigate("/")}
             className="text-primary font-bold hover:text-primary-hover cursor-pointer hover:underline transition"
           >

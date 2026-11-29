@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 
 const LoginPage = () => {
+  let { register, loginFormSubmit, handleSubmit, navigate, errors } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
-  let navigate = useNavigate();
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-page px-4 py-10">
@@ -20,7 +21,7 @@ const LoginPage = () => {
         </div>
 
         {/* Login Form */}
-        <form className="space-y-6">
+        <form onSubmit={handleSubmit(loginFormSubmit)} className="space-y-6">
           {/* Email */}
           <div>
             <label className="block text-sm font-semibold text-heading mb-2">
@@ -30,7 +31,7 @@ const LoginPage = () => {
             <input
               type="email"
               placeholder="Enter your email"
-              required
+              {...register("email", { required: "Email is required" })}
               className="w-full px-4 py-3.5 bg-page border border-border rounded-xl text-heading placeholder:text-muted/70 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200"
             />
           </div>
@@ -45,7 +46,13 @@ const LoginPage = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
-                required
+                {...register("password", {
+                  required: "Password is required",
+                  minLength: {
+                    value: 6,
+                    message: "Minimum six characters are required",
+                  },
+                })}
                 className="w-full px-4 py-3.5 pr-16 bg-page border border-border rounded-xl text-heading placeholder:text-muted/70 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200"
               />
 
@@ -57,6 +64,9 @@ const LoginPage = () => {
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
+            {errors.password && (
+              <p className="text-red-600">{errors.password.message}</p>
+            )}
           </div>
 
           {/* Login Button */}
